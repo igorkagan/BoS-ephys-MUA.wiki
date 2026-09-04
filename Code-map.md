@@ -30,6 +30,7 @@ cd code && python -m run_scripts.check
 | `load_data/` | MAT I/O, `session_lists.m`, disk cache |
 | `process_channels/` | Actor side, filters, z-score, MWU/SI |
 | `analyze_stability/` | PSTHs, pref, consistency, combine, arrays |
+| `analyze_stability/pref_unpref.py` | MWU pref, independent combined overlays, Solo-locked session-first overlays |
 | `compare_conditions/` | Condition overlays |
 | `analyze_decoding/` | Decodanda, cluster tests, list compare |
 | `run_pipeline/` | Runner, manifests |
@@ -46,4 +47,5 @@ cd code && python -m run_scripts.check
 | Decode bins | 100 ms wide, 50 ms step, ±1000 ms | `analyze_decoding/config.py` |
 | Decode CV / shuffles | 20 / 25 | same |
 | Pref α | 0.05 | `analyze_stability/pref_unpref.py` |
+| Solo-locked pref | Solo MWU; paired sessions; channels then sessions | same |
 | Cluster permutations | 5000 | `analyze_decoding/stats_cluster.py` |

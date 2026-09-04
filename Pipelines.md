@@ -23,13 +23,13 @@ Log: `{output_root}/pipeline.log`. If a PDF on a CIFS mount fails with “device
 | Step | Writes |
 |---|---|
 | `session_lr` | Per-session left/right PSTHs |
-| `pref_unpref` | Combined preferred vs unpreferred PSTHs |
+| `pref_unpref` | Combined preferred vs unpreferred PSTHs ([Preferred vs unpreferred](Pref-unpref)) |
 | `consistency` | SI heatmaps, stability CSV, consensus waveforms |
 | `stability_across_sessions` | HTML channel/session explorer |
 | `combine` | Per-channel combined L/R |
 | `array_combined` | Array-mean ± SE L/R |
 | `best_worst` | best10 / worst10 deep dives (`consistency` already does this) |
-| `comparisons` | AgoB vs BgoA and Dyadic vs Solo overlays |
+| `comparisons` | AgoB vs BgoA and Dyadic vs Solo overlays, including Solo-locked pref |
 
 Default processing is **z-scored**, files sit directly in `Dyadic/` (or `SoloA/`). `--also-original` adds `original/` and `zscored/` subfolders.
 

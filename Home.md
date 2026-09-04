@@ -36,7 +36,7 @@ PYTHONPATH=code python -u code/run_scripts/run_decode_session_list.py Elmo_BLOCK
 | Open a session `.mat` and build a trial mask | [Session files](Data-layout) |
 | Run the pipeline and find the PDFs | [How to run](Pipelines) |
 | Understand z-scored MUA and Dyadic vs Solo amplitude | [Z-scoring](Normalization) |
-| See how preferred side is chosen | [Preferred vs unpreferred](Pref-unpref) |
+| See how preferred side is chosen (unlocked vs Solo-locked) | [Preferred vs unpreferred](Pref-unpref) |
 | Decode choice and compare lists | [Decoding](Decoding) |
 | Overlay AgoB vs BgoA or Dyadic vs Solo | [Comparing conditions](Comparisons) |
 | Read SI heatmaps and stability CSVs | [Channel stability](Consistency) |
