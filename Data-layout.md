@@ -32,7 +32,7 @@ Every analysis branch keeps trials that pass:
 - `go_seq_500_list` = `AgoB` or `BgoA` (the run you asked for)
 - `TrialSubType_list` = `Dyadic`, or that actor’s active solos (`SoloA` / `SoloARewardAB`, or B equivalents)
 - actor-side rewarded tiers (RA1–RA4 or RB1–RB4)
-- BLOCKED lists: `conf_predictability_list` = `Blocked`; SHUFFLED lists: `Shuffled`. DUAL_NHP has no confederate field.
+- BLOCKED lists: `conf_predictability_list` = `Blocked`; SHUFFLED lists: `Shuffled`. DUAL_NHP uses Dyadic + go-seq + reward only.
 
 ```bash
 PYTHONPATH=code python -u code/run_scripts/audit_trial_selection.py curated --condition Elmo_BLOCKED --go-seq AgoB

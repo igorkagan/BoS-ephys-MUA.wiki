@@ -22,6 +22,6 @@ Decode uses the same z-score, then overlapping 100 ms bins (50 ms step) over ±1
 
 On one day, one electrode, z-scored PSTHs are on a common scale: if Solo sits higher than Dyadic around the action, that trial type is higher relative to that day’s actor-trial distribution.
 
-Each day is unit variance, so z-scored peaks are **not** comparable as firing rate across sessions. For raw amplitude, write `original/` with `--also-original` and compare Dyadic vs Solo on the same channel within a session.
+Each day is scaled to unit variance, so z-peaks compare relative amplitude **within** a session. For raw Hz, write `original/` (`--also-original`) and compare Dyadic vs Solo on the same channel that day.
 
 A large evoked transient in one trial type inflates σ for both, so both traces are compressed by the same factor.

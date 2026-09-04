@@ -32,4 +32,4 @@ Z-score, trial mask, left/right split, 50 ms smooth, then:
 
 HTML explorers: `{branch}/stability_across_sessions/`.
 
-A practical pass: heatmap + CSV → consensus waveforms for candidate arrays → deep dives if shape disagrees. Pooling across days is straightforward for `stable == True` channels.
+A practical pass: heatmap + CSV → consensus waveforms → deep dives when shape disagrees. `stable == True` channels are the straightforward set to pool across days.

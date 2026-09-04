@@ -1,6 +1,6 @@
 # Decoding
 
-Time-resolved choice decoding (Decodanda). Run it **after or instead of** the MUA pipeline; it has its own CLIs. Confederate lists (`*_CONF`) and curated conditions are supported. Use one process (large RAM).
+Time-resolved choice decoding (Decodanda). Separate CLIs from the MUA pipeline; same output tree under `decoding/`. Confederate lists (`*_CONF`) and curated conditions. One process (large RAM).
 
 ```bash
 # Curated → figures/{CONDITION}/{Monkey}_{go}/{Dyadic|SoloA}/decoding/

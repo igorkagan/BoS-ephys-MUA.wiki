@@ -1,10 +1,8 @@
 # BoS-ephys-MUA
 
-Event-aligned multiunit activity (MUA) from Elmo and Curius in a dyadic choice task.
+Event-aligned multiunit activity (MUA) from Elmo and Curius in a dyadic choice task. Session-file format and conda: [README](https://github.com/igorkagan/BoS-ephys-MUA/blob/main/Readme.md).
 
-**How to run, where PDFs go, and how each analysis is defined:** this wiki. Session-file format and conda setup: [README](https://github.com/igorkagan/BoS-ephys-MUA/blob/main/Readme.md).
-
-## Two datasets
+## Where files live
 
 | | Curated | Export lists |
 |---|---|---|
