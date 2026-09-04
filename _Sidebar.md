@@ -1,11 +1,11 @@
 **BoS-ephys-MUA**
 
 - [Home](Home)
-- [Data layout](Data-layout)
-- [Pipelines and outputs](Pipelines)
-- [Z-score and smoothing](Normalization)
-- [Pref vs unpref](Pref-unpref)
+- [Session files](Data-layout)
+- [How to run](Pipelines)
+- [Z-scoring](Normalization)
+- [Preferred vs unpreferred](Pref-unpref)
 - [Decoding](Decoding)
-- [Condition comparisons](Comparisons)
-- [Consistency and stability](Consistency)
-- [Code map](Code-map)
+- [Comparing conditions](Comparisons)
+- [Channel stability](Consistency)
+- [Scripts and modules](Code-map)

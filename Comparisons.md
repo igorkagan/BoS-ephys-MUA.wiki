@@ -1,30 +1,21 @@
-# Condition comparisons
+# Comparing conditions
 
-Step `comparisons` (also `run_comparisons.py`). Axes in [`code/run_pipeline/contracts.py`](https://github.com/igorkagan/BoS-ephys-MUA/blob/main/code/run_pipeline/contracts.py):
+Pipeline step `comparisons`, or:
 
-| Axis | Varied | Fixed | Needs |
-|---|---|---|---|
-| `go_sequence` | AgoB vs BgoA | Dyadic, and Solo if not `--dyadic-only` | `--go-seq all` |
-| `social_context` | Dyadic vs SoloA/SoloB | one go-seq | solo branch present |
-
-Delta is always **B − A** (second label minus first). Manifest: `comparison_manifest.json`.
-
-## Outputs (current engine)
-
-Parent of the timing runs (`figures/{CONDITION}/` or `{root}/{list}/`):
-
-```
-{Monkey}_Dyadic_first_second_comparison/
-{Monkey}_SoloA_first_second_comparison/          # confederate A
-{Monkey}_{AgoB|BgoA}/Dyadic_vs_SoloA_comparison/ # under the timing folder
+```bash
+PYTHONPATH=code python -u code/run_scripts/run_comparisons.py Elmo_BLOCKED
+PYTHONPATH=code python -u code/run_scripts/run_comparisons.py Elmo_BLOCKED_CONF
 ```
 
-Inside each: SI scatter, ΔSI heatmap, waveform r, deep dives, `combined/` L/R overlays, and independently gated `*_combined_pref.pdf` (see [Pref vs unpref](Pref-unpref)).
+`--only-combined` writes the overlay PSTHs only.
 
-`--only-combined` skips SI/heatmaps and writes combined PDFs only.
+| Comparison | What changes | Folder |
+|---|---|---|
+| Go sequence | AgoB vs BgoA (needs `--go-seq all`) | `{Monkey}_Dyadic_first_second_comparison/` (and Solo if that branch exists) |
+| Social context | Dyadic vs SoloA/SoloB, one timing | `{Monkey}_{AgoB\|BgoA}/Dyadic_vs_SoloA_comparison/` |
 
-Decode list overlays are a **different** tree (`decode_compare/`); see [Decoding](Decoding).
+ΔSI = operand B minus operand A (second name minus first). Each folder has `comparison_manifest.json`, SI scatter, ΔSI heatmap, waveform correlation, deep dives, and `combined/` L/R + pref overlays.
 
-## Matching
+Matched rows are session × channel with usable summaries on **both** sides. L/R combined traces are **trial-pooled**. Pref overlays use per-session means with MWU gating on each side ([Preferred vs unpreferred](Pref-unpref)).
 
-Rows are session×channel pairs with usable summaries in both operands. L/R combined PDFs use **trial-pooled** caches (not equal-weight session means). Pref combined uses per-session means, gated independently per operand.
+List-level decode overlays live under `decode_compare/` ([Decoding](Decoding)).

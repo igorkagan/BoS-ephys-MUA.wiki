@@ -1,34 +1,45 @@
 # BoS-ephys-MUA
 
-Event-aligned MUA from two macaques (Elmo, Curius) in a dyadic choice task. One Python engine, two **data worlds**. Do not mix them.
+Event-aligned multiunit activity (MUA) from Elmo and Curius in a dyadic choice task.
 
-| World | Sessions | Data | Outputs |
-|---|---|---|---|
-| **Curated** (top-10 style) | All subdirs under a condition folder | `MUA_curated_sessions/{Elmo,Curius}_{BLOCKED,SHUFFLED}/{session_id}/` | repo `figures/{CONDITION}/` |
-| **Export lists** | Named cell arrays in [`session_lists.m`](https://github.com/igorkagan/BoS-ephys-MUA/blob/main/session_lists.m) | Flat `{root_folder}/{session_id}/` | `{root_folder}/{list_name}/` |
+**How to run, where PDFs go, and how each analysis is defined:** this wiki. Session-file format and conda setup: [README](https://github.com/igorkagan/BoS-ephys-MUA/blob/main/Readme.md).
 
-`root_folder` is set in `session_lists.m` (lab Linux mount or Windows `S:\...`). Typical lists: `DUAL_NHP`, `Elmo_BLOCKED_CONF`, `Elmo_SHUFFLED_CONF`, `Curius_BLOCKED_CONF`, `Curius_SHUFFLED_CONF`.
+## Two datasets
 
-## Quick start
+| | Curated | Export lists |
+|---|---|---|
+| Sessions | Every folder under a condition | Named list in [`session_lists.m`](https://github.com/igorkagan/BoS-ephys-MUA/blob/main/session_lists.m) |
+| Raw data | `MUA_curated_sessions/{Monkey}_{BLOCKED\|SHUFFLED}/{session_id}/` | `{root_folder}/{session_id}/` |
+| Figures | repo `figures/{CONDITION}/` | `{root_folder}/{list_name}/` |
+| Command | `run_curated.py Elmo_BLOCKED` | `run_session_list.py Elmo_BLOCKED_CONF` |
+
+`root_folder` is set at the top of `session_lists.m`. Lists: `DUAL_NHP`, `Elmo_BLOCKED_CONF`, `Elmo_SHUFFLED_CONF`, `Curius_BLOCKED_CONF`, `Curius_SHUFFLED_CONF`.
+
+## Run
+
+From the repo root, conda env `bos-ephys`:
 
 ```bash
-cd /path/to/BoS-ephys-MUA
-conda activate bos-ephys
 PYTHONPATH=code python -u code/run_scripts/run_curated.py Elmo_BLOCKED
 PYTHONPATH=code python -u code/run_scripts/run_session_list.py Elmo_BLOCKED_CONF
 ```
 
-Decode is **not** a pipeline step. Separate CLIs: `run_decode_curated.py`, `run_decode_session_list.py`, `run_decode_compare.py`. DUAL_NHP decode is not wired (two recorded monkeys).
+Decoding is a separate command (same output tree, `decoding/` folder):
 
-## What lives where
+```bash
+PYTHONPATH=code python -u code/run_scripts/run_decode_curated.py Elmo_BLOCKED --mode dyadic_all
+PYTHONPATH=code python -u code/run_scripts/run_decode_session_list.py Elmo_BLOCKED_CONF --mode dyadic_all
+```
 
-- Trial labels, actor side, alignment folders → [Data layout](Data-layout)
-- `ALL_STEPS`, curated vs list output trees → [Pipelines](Pipelines)
-- Actor-trial μ/σ (not a baseline) → [Normalization](Normalization)
-- MWU pref gating, independent per branch → [Pref vs unpref](Pref-unpref)
-- Decodanda grids + BLOCKED-vs-SHUFFLED / Dyadic-vs-Solo overlays → [Decoding](Decoding)
-- AgoB vs BgoA, Dyadic vs Solo SI/PSTH → [Condition comparisons](Comparisons)
-- SI, Δ(t), ICC, best/worst → [Consistency](Consistency)
-- Modules and CLIs → [Code map](Code-map)
+## Pages
 
-Repo README still has the MATLAB/Python trialinfo parsing example and Ubuntu/conda notes: [Readme.md](https://github.com/igorkagan/BoS-ephys-MUA/blob/main/Readme.md).
+| I want to… | Page |
+|---|---|
+| Open a session `.mat` and build a trial mask | [Session files](Data-layout) |
+| Run the pipeline and find the PDFs | [How to run](Pipelines) |
+| Understand z-scored MUA and Dyadic vs Solo amplitude | [Z-scoring](Normalization) |
+| See how preferred side is chosen | [Preferred vs unpreferred](Pref-unpref) |
+| Decode choice and compare lists | [Decoding](Decoding) |
+| Overlay AgoB vs BgoA or Dyadic vs Solo | [Comparing conditions](Comparisons) |
+| Read SI heatmaps and stability CSVs | [Channel stability](Consistency) |
+| Find the Python module for a CLI | [Scripts and modules](Code-map) |

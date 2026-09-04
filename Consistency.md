@@ -1,36 +1,35 @@
-# Consistency and stability
+# Channel stability
 
-Nominal channel IDs may not be the same tissue across days. Metrics use only sessions where that channel had usable data. Heatmaps: portrait, Y = ch001–160 (A1–A5), X = session.
+Figures: `{branch}/consistency/`  
+Curated example: `figures/Elmo_BLOCKED/Elmo_AgoB/Dyadic/consistency/`  
+List example: `{root}/Elmo_BLOCKED_CONF/Elmo_AgoB/Dyadic/consistency/`
+
+Heatmaps are portrait: **Y = channel** (ch001–160, A1–A5), **X = session**. Metrics use days where that electrode had enough trials.
 
 ## Per session × channel
 
-After actor-trial z-score, branch filters, L/R split, 50 ms smooth:
+Z-score, trial mask, left/right split, 50 ms smooth, then:
 
-- Mean L/R PSTHs and **Δ(t) = μ_L(t) − μ_R(t)**
-- In ±500 ms: window-mean rates, **SI**, two-sided **MWU** (≥3 trials/side)
+- PSTHs and **Δ(t) = μ_left(t) − μ_right(t)**
+- In ±500 ms: window-mean rates, **SI** = (L̄ − R̄) / (|L̄| + |R̄|), Mann–Whitney U (≥3 trials per side)
 
-## Stability (channels with ≥3 sessions)
+## Across sessions (≥3 days)
 
-| Measure | Meaning |
+| Column in `channel_stability.csv` | Meaning |
 |---|---|
-| Median pairwise r | Median Pearson r of Δ(t) across session pairs (shape) |
-| ICC(2,1) | Absolute agreement of Δ(t) across sessions |
-| Sign concordance | Fraction of sessions sharing majority SI sign |
-| `stable` | median r ≥ 0.5 **and** ICC ≥ 0.4 **and** sign concordance ≥ 0.7 |
+| `median_pairwise_r` | Median Pearson r of Δ(t) across session pairs (shape) |
+| `icc` | ICC(2,1): absolute agreement of Δ(t) |
+| `sign_concordance` | Fraction of days sharing the majority SI sign |
+| `stable` | r ≥ 0.5 and ICC ≥ 0.4 and concordance ≥ 0.7 |
 
-## Figure tiers
+## What to open
 
-Under `{branch}/consistency/` (curated: `figures/{CONDITION}/{Monkey}_{go}/Dyadic/consistency/`; lists: `{list}/{Monkey}_{go}/Dyadic/consistency/`).
+1. `si_heatmap.pdf`, `signed_sig_heatmap.pdf`, `channel_stability.csv`, `channel_presence.csv`, `session_similarity.pdf`, `si_stability_{A1–A5}.pdf`
+2. `delta_consensus_{A1–A5}.pdf` — median Δ ± IQR, thin session traces (colormap `cool`, early → late)
+3. `best10_ch*.pdf` / `worst10_ch*.pdf` — ranked by median pairwise r ([notes](https://github.com/igorkagan/BoS-ephys-MUA/blob/main/best-and-worst-channels.md))
+4. `best10_tuned_stable_ch*.pdf` — large \|SI\| and stable SI sign ([notes](https://github.com/igorkagan/BoS-ephys-MUA/blob/main/best10-tuned-stable-channels.md))
+5. `deep_dive_ch*.pdf` — per-session L/R for the least-stable channels (red left, blue right)
 
-**Tier 1:** `si_heatmap.pdf`, `signed_sig_heatmap.pdf`, `session_similarity.pdf`, `si_stability_{A1–A5}.pdf`, `channel_stability.csv`, `channel_presence.csv`.
+HTML explorers: `{branch}/stability_across_sessions/`.
 
-**Tier 2:** `delta_consensus_{A1–A5}.pdf` — median Δ ± IQR, session traces (`cool` colormap).
-
-**Tier 3:** `best10_ch*.pdf` / `worst10_ch*.pdf` (rank by median pairwise r only), `best10_tuned_stable_ch*.pdf` (high |SI| + stable SI sign, not the joint `stable` flag), `deep_dive_ch*.pdf` for least-stable channels.
-
-Repo notes with ranking details (module paths in those files may lag; code is `analyze_stability/`):
-
-- [best-and-worst-channels.md](https://github.com/igorkagan/BoS-ephys-MUA/blob/main/best-and-worst-channels.md)
-- [best10-tuned-stable-channels.md](https://github.com/igorkagan/BoS-ephys-MUA/blob/main/best10-tuned-stable-channels.md)
-
-`stability_across_sessions` writes Plotly HTML explorers under `{branch}/stability_across_sessions/`.
+A practical pass: heatmap + CSV → consensus waveforms for candidate arrays → deep dives if shape disagrees. Pooling across days is straightforward for `stable == True` channels.

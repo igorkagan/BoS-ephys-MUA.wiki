@@ -1,42 +1,27 @@
-# Z-score and smoothing
+# Z-scoring
 
-## Z-score (default on)
+Default analyses use **z-scored MUA**. Raw traces are optional (`--also-original`).
 
-Per **session × channel**, on the **full** trial×time matrix (`pre1000ms.post1000ms`, ±1000 ms around alignment):
+## What is computed
 
-```
-μ, σ  ← all finite samples on reference rows (population SD, ddof=0)
-x     ← (x − μ) / σ  for every finite sample (reference and non-reference)
-```
+For each **session × channel**, on the full ±1000 ms export:
 
-Code: `zscore_channel_trials` / `zscore_reference_mask` in [`code/process_channels/preprocess.py`](https://github.com/igorkagan/BoS-ephys-MUA/blob/main/code/process_channels/preprocess.py).
+1. Take every finite sample on **actor trials** (Dyadic plus that monkey’s own solos: `SoloA`/`SoloARewardAB` if the monkey is A).
+2. μ = mean, σ = population SD (`ddof=0`).
+3. Replace every finite sample in the matrix with `(x − μ) / σ` (all trial types, all times).
+4. Smooth 50 ms Gaussian (`reflect`).
+5. Apply the analysis trial mask and window.
 
-**Reference rows = recorded monkey acts:** `TrialSubType == Dyadic` **or** that side’s active solos (`SoloA` / `SoloARewardAB` if actor A; `SoloB` / `SoloBRewardAB` if actor B). Partner-only solos are out.
+Code: `zscore_channel_trials` and `zscore_reference_mask` in [`preprocess.py`](https://github.com/igorkagan/BoS-ephys-MUA/blob/main/code/process_channels/preprocess.py).
 
-Go-seq, confederate Blocked/Shuffled, and L/R filters are **not** in the reference. Those masks are applied **after**.
+μ and σ include the peri-action bump. **z = 0** is the grand mean of actor trials over that ±1 s snippet. Blocked/Shuffled, AgoB/BgoA, and L/R filters are applied after this transform, so Dyadic and SoloA of the **same session and channel share one scale**.
 
-Order: **z-score → Gaussian smooth (50 ms FWHM, `reflect`) → analysis window**. Same transform in the pipeline cache and in decode (`ZSCORE_MUA=True`).
+Decode uses the same z-score, then overlapping 100 ms bins (50 ms step) over ±1000 ms. SI / MWU / pref use the mean in ±500 ms.
 
-This is **not** a pre-stimulus baseline. μ/σ include the peri-action bump. `z=0` is the grand mean of actor trials over the ±1 s export.
+## Comparing Dyadic and Solo amplitude
 
-## Can you compare Dyadic vs Solo amplitude?
+On one day, one electrode, z-scored PSTHs are on a common scale: if Solo sits higher than Dyadic around the action, that trial type is higher relative to that day’s actor-trial distribution.
 
-**Yes, within session, same channel, in z-units.** Both trial types share μ, σ.
+Each day is unit variance, so z-scored peaks are **not** comparable as firing rate across sessions. For raw amplitude, write `original/` with `--also-original` and compare Dyadic vs Solo on the same channel within a session.
 
-**No, as raw spike density across days.** Each session×channel is unit variance.
-
-Absolute Hz: use `--also-original` / `original/` traces. Within a session, same electrode, Dyadic vs Solo is then the cleanest raw comparison. Across days, gain/impedance still dominate.
-
-Mixture caveat: a huge evoked transient in one trial type inflates σ for both.
-
-## Windows (do not confuse)
-
-| | Pipeline evoked / SI / MWU | Decode |
-|---|---|---|
-| Export | ±1000 ms | ±1000 ms |
-| Z-score support | full export | full export |
-| Analysis / bins | ±500 ms window means | overlapping 100 ms bins, 50 ms step, ±1000 ms |
-
-## Processing modes
-
-Default `RUN_BOTH_PROCESSING=False`, `ZSCORE_MUA=True` → only z-scored files, **flat** under `Dyadic/` (no `zscored/` subfolder). `--also-original` nests `original/` and `zscored/`.
+A large evoked transient in one trial type inflates σ for both, so both traces are compressed by the same factor.

@@ -1,42 +1,29 @@
-# Pref vs unpref
+# Preferred vs unpreferred
 
-Preference is **per session × channel × trial-type branch**. It is never carried across sessions. Dyadic and SoloA do **not** share a label in the current code.
+Green = preferred choice, gray = unpreferred. Left/right plots stay red/blue; this is an extra combined view.
 
-## Statistic
+Preference is decided **once per session, channel, and trial-type branch** (Dyadic separately from SoloA). A channel that prefers left on Tuesday and right on Wednesday contributes its preferred PSTH both days.
 
-[`process_channel_mua`](https://github.com/igorkagan/BoS-ephys-MUA/blob/main/code/process_channels/features.py) after z-score + 50 ms smooth:
+## How a side is chosen
 
-1. Trial scalar = mean in **±500 ms** (`trial_window_means`).
-2. Two-sided Mann–Whitney U, L vs R window rates. Need ≥3 trials per side (`MIN_TRIALS_PER_GROUP`). Else `mwu_p=None`, `pref_side=""`.
-3. `pref_side = "L"` if mean(L rates) > mean(R rates), else `"R"` (sign of the means).
-4. SI = `(L̄ − R̄) / (|L̄| + |R̄|)` on the same scalars. **SI is not used for gating.**
+After z-score and 50 ms smooth ([`features.py`](https://github.com/igorkagan/BoS-ephys-MUA/blob/main/code/process_channels/features.py)):
 
-## Plot gating
+1. Each trial → mean MUA in **±500 ms**.
+2. Mann–Whitney U on those scalars, left vs right (≥3 trials per side).
+3. Preferred side = whichever mean is larger (`L` or `R`).
+4. The channel is **tuned** when `mwu_p < 0.05` and a side was assigned.
 
-[`analyze_stability/pref_unpref.py`](https://github.com/igorkagan/BoS-ephys-MUA/blob/main/code/analyze_stability/pref_unpref.py):
+Selectivity index uses the same window means; plots keep a channel based on the MWU p-value, not on SI.
 
-- Tuned iff `mwu_p < 0.05` and `pref_side in {L,R}`.
-- Pref PSTH = `mean_left` if L-pref else `mean_right`; unpref = the other.
-- Combined: equal-weight **sessions** per channel (only sessions where that channel is tuned **in this branch**), then array mean ± SE across channels with ≥1 gated session.
-- Colors: pref `#2ca02c`, unpref `#7f7f7f`. L/R plots stay red/blue and are not replaced.
+The preferred PSTH is `mean_left` or `mean_right` according to that side. Combined figures average **sessions equally** for each channel (tuned sessions only), then average those channel traces within an array.
 
-A channel can be L-pref on day 1 and R-pref on day 2; both enter the green “pref” average.
+Code: [`pref_unpref.py`](https://github.com/igorkagan/BoS-ephys-MUA/blob/main/code/analyze_stability/pref_unpref.py). Step `pref_unpref` runs with the main pipeline.
 
-## Outputs
+## Files
 
-Per branch, in `combined/` (same folder as L/R combined):
+In each branch `combined/` folder, next to the L/R combined PDFs:
 
 - `{condition}_{alignment}_{A1–A5}_combined_pref.pdf`
 - `{condition}_{alignment}_arrays_combined_pref.pdf`
 
-Step `pref_unpref` is in `ALL_STEPS`. Needs z-scored summaries on disk.
-
-## Comparisons (independent gating)
-
-`write_comparison_pref_combined` overlays Dyadic vs Solo (or AgoB vs BgoA) by computing `traces_by_channel` **separately** on each summary list. Same channel can be L-pref Dyadic and R-pref Solo. Session sets need not match (`n=n_a/n_b`).
-
-A **locked** pref (one label from Dyadic, applied to Solo, session-matched) is **not implemented yet**.
-
-## Not decode
-
-Decode never uses `pref_side`. Actor-choice decode is L vs R of the recorded monkey, not pref vs unpref.
+Condition overlays (Dyadic vs Solo, AgoB vs BgoA) compute that gating **on each side separately**, so the same electrode can be left-pref in Dyadic and right-pref in Solo. Session counts are shown as `n=n_dyadic/n_solo`.
